@@ -138,7 +138,7 @@ export default function MatrixView({
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto">
       {/* Header */}
       <div className="bg-gradient-to-r from-green-600 to-green-700 px-6 py-4">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">

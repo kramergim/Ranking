@@ -337,7 +337,7 @@ export default function ManageSelectionPage({ params }: PageProps) {
       </div>
 
       {/* Decisions List */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg shadow overflow-x-auto">
         <div className="px-6 py-4 border-b">
           <h2 className="text-lg font-semibold">Athlètes sélectionnés</h2>
         </div>

@@ -99,6 +99,10 @@ export default function SelectionCriteria() {
                   <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
                   <span className="text-sm text-gray-700"><span className="font-semibold">Minimum 2 wins required</span> for medals to count toward points</span>
                 </li>
+                <li className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                  <span className="text-sm text-gray-700">Byes are counted as wins only for seeded athletes who win their subsequent match</span>
+                </li>
               </ul>
             </div>
           </div>
@@ -150,13 +154,13 @@ export default function SelectionCriteria() {
         <div className="space-y-4">
           <div className="bg-orange-50/50 rounded-lg p-4 border border-orange-200/50">
             <p className="text-sm text-gray-700 leading-relaxed mb-3">
-              Swiss Taekwondo may select an athlete outside the standard points-based process in exceptional circumstances.
+              Swiss Taekwondo may qualify an athlete outside the standard points-based process in exceptional circumstances.
             </p>
             <div className="space-y-2">
               <div className="flex items-start gap-2">
                 <Info className="w-4 h-4 text-orange-600 mt-0.5 flex-shrink-0" />
                 <p className="text-sm text-gray-700">
-                  <span className="font-semibold">Example:</span> Injury during the selection period that prevented competition participation
+                  <span className="font-semibold">Example:</span> Injury during the qualification period that prevented competition participation
                 </p>
               </div>
               <div className="flex items-start gap-2">
@@ -188,7 +192,7 @@ export default function SelectionCriteria() {
               <div className="bg-purple-50/50 rounded-lg p-3 border border-purple-200/50">
                 <p className="text-sm font-semibold text-gray-900 mb-1">Code of Ethics</p>
                 <p className="text-sm text-gray-700">
-                  All athletes must commit to the Swiss Taekwondo Code of Ethics. Any violation may result in disqualification from selection
+                  All athletes must commit to the Swiss Taekwondo Code of Ethics. Any violation may result in disqualification from qualification
                 </p>
               </div>
             </div>
@@ -197,7 +201,7 @@ export default function SelectionCriteria() {
           <div className="bg-gray-50/50 rounded-lg p-4 border border-gray-200/50">
             <h4 className="font-semibold text-gray-900 mb-2">Federation Rights</h4>
             <p className="text-sm text-gray-700 leading-relaxed">
-              Swiss Taekwondo reserves the right to adjust selection criteria or competition calendars
+              Swiss Taekwondo reserves the right to adjust qualification criteria or competition calendars
               due to exceptional circumstances or regulatory changes. All adjustments will be communicated
               transparently to athletes and coaches.
             </p>
@@ -218,10 +222,10 @@ export default function SelectionCriteria() {
             </div>
             <div>
               <h2 className="text-2xl font-bold text-white">
-                Selection Criteria & Eligibility
+                Qualification Criteria & Eligibility
               </h2>
               <p className="text-white/90 text-sm mt-1">
-                Official guidelines for athlete selection to major events
+                Official guidelines for athlete qualification to major events
               </p>
             </div>
           </div>

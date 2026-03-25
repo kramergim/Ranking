@@ -97,10 +97,10 @@ export default function CompetitionView({
   }
 
   return (
-    <div className="grid lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Events List */}
       <div className="lg:col-span-1">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden sticky top-6">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto sticky top-6">
           <div className="bg-gradient-to-r from-purple-600 to-purple-700 px-4 py-3">
             <h2 className="font-bold text-white flex items-center gap-2">
               <Calendar className="w-5 h-5" />
@@ -149,7 +149,7 @@ export default function CompetitionView({
       {/* Event Results */}
       <div className="lg:col-span-2">
         {selectedEvent && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto">
             {/* Event Header */}
             <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
               <h2 className="text-xl font-bold text-white mb-2">{selectedEvent.name}</h2>

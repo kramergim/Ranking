@@ -16,7 +16,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="overflow-x-hidden">
+    <html lang="en">
       <body className={`${inter.className} bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-screen overflow-x-hidden`}>
         {/* Glass Navigation */}
         <nav className="bg-white/80 backdrop-blur-xl border-b border-white/20 shadow-sm">
@@ -49,7 +49,7 @@ export default function RootLayout({
                     href="/selections"
                     className="flex-shrink-0 whitespace-nowrap inline-flex items-center px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
                   >
-                    Selections
+                    Qualifications
                   </Link>
                 </div>
               </div>

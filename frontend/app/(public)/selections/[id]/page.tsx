@@ -42,7 +42,7 @@ export default async function SelectionDetailPage({ params }: PageProps) {
       <div className="min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="bg-red-50/70 backdrop-blur-lg border border-red-200 rounded-2xl p-6 shadow-lg">
-            <p className="text-red-800 text-lg">Error loading selection decisions.</p>
+            <p className="text-red-800 text-lg">Error loading qualification decisions.</p>
           </div>
         </div>
       </div>
@@ -74,7 +74,7 @@ export default async function SelectionDetailPage({ params }: PageProps) {
             )}
             <div className="inline-flex items-center px-4 py-2 bg-blue-50/70 backdrop-blur-sm border border-blue-200/50 rounded-xl shadow-sm">
               <p className="text-sm font-semibold text-blue-900">
-                {eventData.total_selected} athlete{eventData.total_selected > 1 ? 's' : ''} selected
+                {eventData.total_selected} athlete{eventData.total_selected > 1 ? 's' : ''} qualified
               </p>
             </div>
           </div>
@@ -82,7 +82,7 @@ export default async function SelectionDetailPage({ params }: PageProps) {
 
         {!decisions || decisions.length === 0 ? (
           <div className="bg-white/60 backdrop-blur-lg rounded-2xl p-12 text-center border border-white/40 shadow-lg">
-            <p className="text-gray-600 text-lg">No selection decisions published yet.</p>
+            <p className="text-gray-600 text-lg">No qualification decisions published yet.</p>
           </div>
         ) : (
           <>
@@ -134,7 +134,7 @@ export default async function SelectionDetailPage({ params }: PageProps) {
             </div>
 
             {/* Desktop View - Table */}
-            <div className="hidden md:block bg-white/80 backdrop-blur-lg shadow-xl overflow-hidden rounded-2xl border border-white/40">
+            <div className="hidden md:block bg-white/80 backdrop-blur-lg shadow-xl overflow-x-auto rounded-2xl border border-white/40">
               <div className="overflow-x-auto">
                 <table className="min-w-full">
                   <thead>

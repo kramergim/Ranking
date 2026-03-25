@@ -161,7 +161,7 @@ export default function ViewSnapshotPage({ params }: PageProps) {
         </dl>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className="bg-white rounded-lg shadow overflow-x-auto">
         <div className="px-6 py-4 border-b">
           <h2 className="text-lg font-semibold">Rankings</h2>
         </div>

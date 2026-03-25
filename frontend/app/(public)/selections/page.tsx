@@ -18,8 +18,8 @@ export default async function SelectionsPage() {
     .single();
 
   // Default content
-  const defaultTitle = 'Published Selections';
-  const defaultDescription = 'Official athlete selections for major events';
+  const defaultTitle = 'Published Qualifications';
+  const defaultDescription = 'Official athlete qualifications for major events';
 
   const heroTitle = activeBanner?.title || defaultTitle;
   const heroDescription = activeBanner?.description || defaultDescription;
@@ -37,7 +37,7 @@ export default async function SelectionsPage() {
       <div className="min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="bg-red-50/70 backdrop-blur-lg border border-red-200 rounded-2xl p-6 shadow-lg">
-            <p className="text-red-800 text-lg">Error loading selections.</p>
+            <p className="text-red-800 text-lg">Error loading qualifications.</p>
           </div>
         </div>
       </div>
@@ -83,13 +83,13 @@ export default async function SelectionsPage() {
         {/* Selection Events */}
         <div className="mb-4 md:mb-6">
           <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-3 md:mb-4">
-            Published Selection Events
+            Published Qualification Events
           </h3>
         </div>
 
         {!selections || selections.length === 0 ? (
           <div className="bg-white/60 backdrop-blur-lg rounded-2xl p-8 md:p-12 text-center border border-white/40 shadow-lg">
-            <p className="text-gray-600 text-sm md:text-lg">No selections published at the moment.</p>
+            <p className="text-gray-600 text-sm md:text-lg">No qualifications published at the moment.</p>
           </div>
         ) : (
           <div className="grid gap-3 sm:gap-4 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -116,7 +116,7 @@ export default async function SelectionsPage() {
                     </p>
                   )}
                   <p className="text-xs sm:text-sm font-semibold text-blue-600">
-                    {selection.total_selected} athlete{selection.total_selected > 1 ? 's' : ''} selected
+                    {selection.total_selected} athlete{selection.total_selected > 1 ? 's' : ''} qualified
                   </p>
                 </Link>
               );

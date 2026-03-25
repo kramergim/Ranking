@@ -200,7 +200,7 @@ export default function RankingTable({ rankings, snapshotId }: RankingTableProps
       </div>
 
       {/* Premium Table */}
-      <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/40 overflow-hidden">
+      <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-xl border border-white/40 overflow-x-auto">
         <div className="overflow-x-auto">
           <table className="min-w-full">
             <thead>

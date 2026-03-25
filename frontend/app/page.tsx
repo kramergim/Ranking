@@ -13,7 +13,7 @@ export default async function HomePage() {
     .single();
 
   // Default content
-  const defaultTitle = 'Performance tracking for athlete selection';
+  const defaultTitle = 'Performance tracking for athlete qualification';
   const defaultDescription =
     'A transparent system based on tournament results and objective criteria.';
 
@@ -92,7 +92,7 @@ export default async function HomePage() {
                 <FileText className="w-5 h-5 text-purple-600" />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Selection Criteria
+                Qualification Criteria
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
                 Transparent rules based on tournament coefficients, placement, and wins.
@@ -106,13 +106,13 @@ export default async function HomePage() {
                   <Trophy className="w-5 h-5 text-indigo-600" />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  Official Selections
+                  Official Qualifications
                 </h3>
                 <p className="text-sm text-gray-600 leading-relaxed mb-3">
-                  Selection decisions for major events based on defined criteria.
+                  Qualification decisions for major events based on defined criteria.
                 </p>
                 <div className="text-red-900 font-medium text-sm group-hover:underline">
-                  View selections →
+                  View qualifications →
                 </div>
               </div>
             </Link>
