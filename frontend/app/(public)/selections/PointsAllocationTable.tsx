@@ -39,6 +39,13 @@ export default function PointsAllocationTable() {
       third: '26 pts',
       additional: '+5 pts per match won',
     },
+    {
+      coefficient: 'Coef. 6',
+      first: '50 pts',
+      second: '42 pts',
+      third: '32 pts',
+      additional: '+7 pts per match won',
+    },
   ];
 
   return (
