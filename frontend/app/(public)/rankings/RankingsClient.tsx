@@ -6,6 +6,10 @@ import SnapshotSelect from './SnapshotSelect';
 import RankingTable from './RankingTable';
 import CarryOverInfoPopup from './CarryOverInfoPopup';
 
+// Temporarily hides the carry-over info popup. Set back to true to restore the
+// previous behaviour (popup shown on every visit, dismissable by the user).
+const SHOW_CARRY_OVER_INFO = false;
+
 interface Snapshot {
   id: string;
   title: string;
@@ -39,7 +43,7 @@ export default function RankingsClient({ initialSnapshots }: RankingsClientProps
   const [rankings, setRankings] = useState<Ranking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showCarryOverPopup, setShowCarryOverPopup] = useState(true);
+  const [showCarryOverPopup, setShowCarryOverPopup] = useState(SHOW_CARRY_OVER_INFO);
 
   // Load rankings when snapshot changes
   useEffect(() => {
@@ -113,7 +117,7 @@ export default function RankingsClient({ initialSnapshots }: RankingsClientProps
       )}
 
       {/* Carry-Over Info Popup */}
-      {showCarryOverPopup && (
+      {SHOW_CARRY_OVER_INFO && showCarryOverPopup && (
         <CarryOverInfoPopup onClose={() => setShowCarryOverPopup(false)} />
       )}
     </>

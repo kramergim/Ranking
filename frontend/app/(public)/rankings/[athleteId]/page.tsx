@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Calendar, Weight, User, Award, Trophy, Target, Hash } from 'lucide-react';
+import { ArrowLeft, Calendar, Weight, User, Users, Award, Trophy, Target, Hash } from 'lucide-react';
 import ShareButtons from './ShareButtons';
 import { Metadata } from 'next';
 
@@ -61,7 +61,15 @@ interface AthleteResult {
   matches_won: number;
   points_earned: number;
   calculation_explanation: string | null;
+  result_age_category: string | null;
+  result_weight_category: string | null;
 }
+
+// Category the athlete competed in for a given tournament (can differ per event)
+const formatCategory = (result: AthleteResult): string | null => {
+  const parts = [result.result_age_category, result.result_weight_category].filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : null;
+};
 
 interface AthleteDetail {
   athlete_id: string;
@@ -103,6 +111,19 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
     .eq('id', athleteId)
     .single();
 
+  // Fetch the category the athlete competed in for each result
+  const resultIds = data.map((row) => row.result_id).filter(Boolean);
+  const { data: resultCategories } = resultIds.length
+    ? await supabase
+        .from('results')
+        .select('id, age_category, weight_category')
+        .in('id', resultIds)
+    : { data: [] as any[] };
+
+  const categoryByResultId = new Map(
+    (resultCategories || []).map((row: any) => [row.id, row])
+  );
+
   // Group results
   const firstRow = data[0];
   const results: AthleteResult[] = data
@@ -117,6 +138,8 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
       matches_won: row.matches_won,
       points_earned: row.points_earned,
       calculation_explanation: row.calculation_explanation,
+      result_age_category: categoryByResultId.get(row.result_id)?.age_category ?? null,
+      result_weight_category: categoryByResultId.get(row.result_id)?.weight_category ?? null,
     }));
 
   const athleteDetail: AthleteDetail = {
@@ -328,14 +351,22 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
                       <h3 className="font-bold text-lg md:text-xl text-gray-900 mb-2">
                         {result.event_name}
                       </h3>
-                      <p className="text-sm text-gray-500 flex items-center gap-2">
-                        <Calendar className="w-4 h-4" />
-                        {new Date(result.event_date).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })}
-                      </p>
+                      <div className="text-sm text-gray-500 flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <span className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4" />
+                          {new Date(result.event_date).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })}
+                        </span>
+                        {formatCategory(result) && (
+                          <span className="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200/60 px-2.5 py-1 rounded-lg font-semibold text-xs">
+                            <Users className="w-3.5 h-3.5" />
+                            {formatCategory(result)}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     {result.event_coefficient && (
                       <span className="inline-flex items-center px-4 py-2 bg-purple-100 text-purple-800 rounded-lg text-sm font-bold shadow-sm">
