@@ -197,7 +197,8 @@ export default function CadetSelectionPage() {
               Points collected this year toward the target weight category. An athlete adds up the
               points won in the selected category, plus the category directly above and directly
               below, plus 5 points if part of the Performance Hub. Select{' '}
-              <span className="font-semibold">All categories</span> to see every athlete.
+              <span className="font-semibold">All categories</span> to see every athlete, each
+              evaluated against their own current weight category.
             </p>
           </div>
         </div>
@@ -249,21 +250,12 @@ export default function CadetSelectionPage() {
 
             {/* Summary badge */}
             <div className="sm:ml-auto">
-              {isAll ? (
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl">
-                  <Trophy className="w-4 h-4 text-gray-500" />
-                  <span className="text-sm font-semibold text-gray-700">
-                    {rows.length} athlete{rows.length > 1 ? 's' : ''}
-                  </span>
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-xl">
-                  <CheckCircle2 className="w-4 h-4 text-green-700" />
-                  <span className="text-sm font-semibold text-green-800">
-                    {eligibleCount} eligible (≥ {ELIGIBILITY_THRESHOLD} pts)
-                  </span>
-                </div>
-              )}
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-xl">
+                <CheckCircle2 className="w-4 h-4 text-green-700" />
+                <span className="text-sm font-semibold text-green-800">
+                  {eligibleCount} eligible (≥ {ELIGIBILITY_THRESHOLD} pts)
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -294,17 +286,11 @@ export default function CadetSelectionPage() {
                     <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Athlete</th>
                     <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Medals</th>
                     <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider whitespace-nowrap">Current cat.</th>
-                    {!isAll && (
-                      <th className="px-4 py-3 text-center text-xs font-bold text-red-700 uppercase tracking-wider whitespace-nowrap">In category</th>
-                    )}
-                    <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider whitespace-nowrap">
-                      {isAll ? 'Comp. pts' : '+1/-1 cats'}
-                    </th>
+                    <th className="px-4 py-3 text-center text-xs font-bold text-red-700 uppercase tracking-wider whitespace-nowrap">In category</th>
+                    <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider whitespace-nowrap">+1/-1 cats</th>
                     <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Hub</th>
                     <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Total</th>
-                    {!isAll && (
-                      <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
-                    )}
+                    <th className="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -313,7 +299,7 @@ export default function CadetSelectionPage() {
                       key={r.athlete_id}
                       onClick={() => setSelected(r)}
                       className={`cursor-pointer ${
-                        !isAll && r.is_eligible
+                        r.is_eligible
                           ? 'bg-green-50/40 hover:bg-green-50/80'
                           : 'hover:bg-gray-50/70'
                       }`}
@@ -330,34 +316,28 @@ export default function CadetSelectionPage() {
                         />
                       </td>
                       <td className="px-4 py-3 text-center text-sm text-gray-600">{r.weight_category || '—'}</td>
-                      {!isAll && (
-                        <td className="px-4 py-3 text-center text-sm font-semibold text-red-700">
-                          {fmt(r.target_category_points ?? 0)}
-                        </td>
-                      )}
+                      <td className="px-4 py-3 text-center text-sm font-semibold text-red-700">
+                        {fmt(r.target_category_points ?? 0)}
+                      </td>
                       <td className="px-4 py-3 text-center text-sm text-gray-700">
-                        {isAll
-                          ? fmt(r.competition_points)
-                          : fmt(r.competition_points - (r.target_category_points ?? 0))}
+                        {fmt(r.competition_points - (r.target_category_points ?? 0))}
                       </td>
                       <td className="px-4 py-3 text-center text-sm text-gray-500">
                         {r.hub_bonus_points > 0 ? `+${fmt(r.hub_bonus_points)}` : '—'}
                       </td>
                       <td className="px-4 py-3 text-center text-sm font-bold text-gray-900">{fmt(r.total_points)}</td>
-                      {!isAll && (
-                        <td className="px-4 py-3 text-center">
-                          {r.is_eligible ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              Eligible
-                            </span>
-                          ) : (
-                            <span className="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-500 border border-gray-200">
-                              —
-                            </span>
-                          )}
-                        </td>
-                      )}
+                      <td className="px-4 py-3 text-center">
+                        {r.is_eligible ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 border border-green-200">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            Eligible
+                          </span>
+                        ) : (
+                          <span className="inline-flex px-2.5 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-500 border border-gray-200">
+                            —
+                          </span>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -376,7 +356,8 @@ export default function CadetSelectionPage() {
               total reads simply: <span className="font-semibold">In category</span> (selected weight
               category) + <span className="font-semibold">+1/-1 cats</span> (the two neighbouring
               categories) + <span className="font-semibold">Hub</span> ={' '}
-              <span className="font-semibold">Total</span>.
+              <span className="font-semibold">Total</span>. In the All categories view, each athlete
+              is evaluated against their own current weight category.
             </p>
             <p>
               Reaching <span className="font-semibold">{ELIGIBILITY_THRESHOLD} points</span> makes an
@@ -391,7 +372,6 @@ export default function CadetSelectionPage() {
       {selected && (
         <AthleteDrawer
           athlete={selected}
-          isAll={isAll}
           rankContext={isAll ? 'All categories' : targetWeight}
           onClose={() => setSelected(null)}
         />
@@ -405,12 +385,10 @@ export default function CadetSelectionPage() {
 // ---------------------------------------------------------------------------
 function AthleteDrawer({
   athlete,
-  isAll,
   rankContext,
   onClose,
 }: {
   athlete: SelectionRow;
-  isAll: boolean;
   rankContext: string;
   onClose: () => void;
 }) {
@@ -546,20 +524,12 @@ function AthleteDrawer({
                   {/* Points Summary */}
                   <div className="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-white/30">
                     <div className="text-center">
-                      <p className="text-white/80 text-sm mb-1">
-                        {isAll ? 'Competition' : 'In Category'}
-                      </p>
-                      <p className="text-3xl font-bold">
-                        {fmt(isAll ? athlete.competition_points : inCategoryPts)}
-                      </p>
+                      <p className="text-white/80 text-sm mb-1">In Category</p>
+                      <p className="text-3xl font-bold">{fmt(inCategoryPts)}</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-white/80 text-sm mb-1">
-                        {isAll ? 'HUB Bonus' : '+1/-1 Categories'}
-                      </p>
-                      <p className="text-3xl font-bold">
-                        {isAll ? fmt(athlete.hub_bonus_points) : fmt(neighbourPts)}
-                      </p>
+                      <p className="text-white/80 text-sm mb-1">+1/-1 Categories</p>
+                      <p className="text-3xl font-bold">{fmt(neighbourPts)}</p>
                     </div>
                   </div>
 
@@ -569,26 +539,15 @@ function AthleteDrawer({
                       Calculation
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-                      {isAll ? (
-                        <span className="inline-flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full">
-                          <span className="text-white/60">Competition</span>
-                          <span className="font-semibold text-white">
-                            {fmt(athlete.competition_points)}
-                          </span>
-                        </span>
-                      ) : (
-                        <>
-                          <span className="inline-flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full">
-                            <span className="text-white/60">In cat.</span>
-                            <span className="font-semibold text-white">{fmt(inCategoryPts)}</span>
-                          </span>
-                          <span className="text-white/40">+</span>
-                          <span className="inline-flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full">
-                            <span className="text-white/60">+1/-1 cats</span>
-                            <span className="font-semibold text-white">{fmt(neighbourPts)}</span>
-                          </span>
-                        </>
-                      )}
+                      <span className="inline-flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full">
+                        <span className="text-white/60">In cat.</span>
+                        <span className="font-semibold text-white">{fmt(inCategoryPts)}</span>
+                      </span>
+                      <span className="text-white/40">+</span>
+                      <span className="inline-flex items-center gap-1 bg-white/10 px-2 py-1 rounded-full">
+                        <span className="text-white/60">+1/-1 cats</span>
+                        <span className="font-semibold text-white">{fmt(neighbourPts)}</span>
+                      </span>
                       {athlete.hub_bonus_points > 0 && (
                         <>
                           <span className="text-white/40">+</span>
