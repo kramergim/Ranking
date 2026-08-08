@@ -30,3 +30,6 @@ Thumbs.db
 
 # Claude
 .claude/
+
+# TypeScript build artifacts
+*.tsbuildinfo
