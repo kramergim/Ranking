@@ -360,9 +360,11 @@ export default function CadetSelectionPage() {
               is evaluated against their own current weight category.
             </p>
             <p>
-              Reaching <span className="font-semibold">{ELIGIBILITY_THRESHOLD} points</span> makes an
-              athlete <span className="font-semibold">eligible</span> for selection. The final
-              selection is then decided by the Kyorugi Sport Department among the eligible athletes.
+              Only competitions listed in the Competitions section are taken into account; the last
+              competition counted is the Albanian Open (2 October). Reaching{' '}
+              <span className="font-semibold">{ELIGIBILITY_THRESHOLD} points</span> makes an athlete{' '}
+              <span className="font-semibold">eligible</span> for selection. The final selection is
+              then confirmed by the Executive Board among the eligible athletes.
             </p>
           </div>
         </div>
