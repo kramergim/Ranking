@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Award } from 'lucide-react';
 import SelectionCriteria from './SelectionCriteria';
+import CadetSelectionSection from './CadetSelectionSection';
 import DefaultBannerBackground from '@/app/components/DefaultBannerBackground';
 
 // Revalidate every 60 seconds (ISR)
@@ -123,6 +124,11 @@ export default async function SelectionsPage() {
             })}
           </div>
         )}
+
+        {/* Cadet Selection — European Championships (live points ranking) */}
+        <div className="mt-12">
+          <CadetSelectionSection />
+        </div>
 
         {/* Selection Criteria & Eligibility Section */}
         <div className="mt-12">
