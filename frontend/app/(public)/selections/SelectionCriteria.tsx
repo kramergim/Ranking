@@ -2,6 +2,13 @@
 
 import { useState } from 'react';
 import { ChevronDown, Info, Calendar, TrendingUp, Award, Shield, AlertTriangle } from 'lucide-react';
+import {
+  CADET_BIRTH_YEARS,
+  CURRENT_SEASON,
+  JUNIOR_BIRTH_YEARS,
+  MAX_COUNTED_RESULTS,
+  SENIOR_MAX_BIRTH_YEAR,
+} from '@/lib/season';
 import PointsAllocationTable from './PointsAllocationTable';
 
 interface CriteriaSection {
@@ -32,21 +39,21 @@ export default function SelectionCriteria() {
                 <Calendar className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                 <div>
                   <p className="font-medium text-gray-900">Cadets</p>
-                  <p className="text-sm text-gray-600">Born between 1 January 2012 and 31 December 2014</p>
+                  <p className="text-sm text-gray-600">Born between 1 January {CADET_BIRTH_YEARS.from} and 31 December {CADET_BIRTH_YEARS.to}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 bg-blue-50/50 rounded-lg p-3">
                 <Calendar className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                 <div>
                   <p className="font-medium text-gray-900">Juniors</p>
-                  <p className="text-sm text-gray-600">Born between 1 January 2009 and 31 December 2011</p>
+                  <p className="text-sm text-gray-600">Born between 1 January {JUNIOR_BIRTH_YEARS.from} and 31 December {JUNIOR_BIRTH_YEARS.to}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 bg-blue-50/50 rounded-lg p-3">
                 <Calendar className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
                 <div>
                   <p className="font-medium text-gray-900">Seniors</p>
-                  <p className="text-sm text-gray-600">Born before 1 January 2009</p>
+                  <p className="text-sm text-gray-600">Born before 1 January {SENIOR_MAX_BIRTH_YEAR + 1}</p>
                 </div>
               </div>
             </div>
@@ -102,6 +109,13 @@ export default function SelectionCriteria() {
                 <li className="flex items-start gap-2">
                   <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
                   <span className="text-sm text-gray-700">Byes are counted as wins only for seeded athletes who win their subsequent match</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                  <span className="text-sm text-gray-700">
+                    From {CURRENT_SEASON}, only the <span className="font-semibold">best results of the season</span> count:{' '}
+                    {MAX_COUNTED_RESULTS.cadet} for Cadets, {MAX_COUNTED_RESULTS.junior} for Juniors, {MAX_COUNTED_RESULTS.senior} for Seniors
+                  </span>
                 </li>
               </ul>
             </div>

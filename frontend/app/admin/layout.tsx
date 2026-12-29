@@ -16,6 +16,7 @@ import {
   Image,
   BarChart3,
   Menu,
+  ClipboardCheck,
   X
 } from 'lucide-react';
 
@@ -25,6 +26,7 @@ const navigation = [
   { name: 'Événements', href: '/admin/events', icon: Calendar },
   { name: 'Résultats', href: '/admin/results', icon: Trophy },
   { name: 'Rankings', href: '/admin/rankings', icon: FileText },
+  { name: 'Participation', href: '/admin/participation', icon: ClipboardCheck },
   { name: 'Points Overview', href: '/admin/points-overview', icon: BarChart3 },
   { name: 'Sélections', href: '/admin/selections', icon: Award },
   { name: 'Bannières', href: '/admin/banners', icon: Image },

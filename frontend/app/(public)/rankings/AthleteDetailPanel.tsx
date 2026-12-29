@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { X, Calendar, Trophy, Target, Award, User, Users, Weight, Hash } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import ShareButtonsPanel from './ShareButtonsPanel';
+import { isInSnapshotSeason } from '@/lib/season';
 
 interface AthleteResult {
   event_id: string;
@@ -18,6 +19,7 @@ interface AthleteResult {
   calculation_explanation: string | null;
   result_age_category: string | null;
   result_weight_category: string | null;
+  is_counted: boolean;
 }
 
 // Category the athlete competed in for a given tournament (can differ per event)
@@ -35,7 +37,7 @@ interface AthleteDetail {
   gender: string;
   hub_level: string | null;
   photo_url: string | null;
-  date_of_birth: string | null;
+  birth_year: number | null;
   total_points: number;
   current_year_points: number;
   last_year_pts: number;
@@ -89,10 +91,10 @@ export default function AthleteDetailPanel({
         return;
       }
 
-      // Fetch date_of_birth from athletes table
+      // Only the birth year is public (never request the full date of birth)
       const { data: athleteData } = await supabase
         .from('athletes')
-        .select('date_of_birth')
+        .select('birth_year')
         .eq('id', athleteId)
         .single();
 
@@ -109,10 +111,17 @@ export default function AthleteDetailPanel({
         (resultCategories || []).map((row: any) => [row.id, row])
       );
 
+      // Results beyond the season's best-results limit (none before 2027)
+      const { data: uncountedData } = await supabase.rpc('public_uncounted_results', {
+        p_snapshot_id: snapshotId,
+        p_athlete_id: athleteId,
+      });
+      const uncounted = new Set((uncountedData || []).map((row: any) => row.result_id));
+
       // Group results
       const firstRow = data[0];
       const results: AthleteResult[] = data
-        .filter((row) => row.result_id) // Only rows with results
+        .filter((row) => row.result_id && isInSnapshotSeason(row.event_date, row.snapshot_date)) // This season's results only
         .map((row) => ({
           event_id: row.event_id,
           event_name: row.event_name,
@@ -125,6 +134,7 @@ export default function AthleteDetailPanel({
           calculation_explanation: row.calculation_explanation,
           result_age_category: categoryByResultId.get(row.result_id)?.age_category ?? null,
           result_weight_category: categoryByResultId.get(row.result_id)?.weight_category ?? null,
+          is_counted: !uncounted.has(row.result_id),
         }));
 
       setAthleteDetail({
@@ -136,7 +146,7 @@ export default function AthleteDetailPanel({
         gender: firstRow.gender,
         hub_level: firstRow.hub_level,
         photo_url: firstRow.photo_url,
-        date_of_birth: athleteData?.date_of_birth || null,
+        birth_year: athleteData?.birth_year || null,
         total_points: firstRow.total_points,
         current_year_points: firstRow.current_year_points,
         last_year_pts: firstRow.last_year_pts,
@@ -341,21 +351,15 @@ export default function AthleteDetailPanel({
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6">
-                  {/* Date of Birth */}
+                  {/* Year of Birth */}
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center flex-shrink-0">
                       <Calendar className="w-5 h-5 text-gray-600" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm text-gray-500 font-medium">Date of Birth</p>
+                      <p className="text-sm text-gray-500 font-medium">Year of Birth</p>
                       <p className="text-base font-semibold text-gray-900">
-                        {athleteDetail.date_of_birth
-                          ? new Date(athleteDetail.date_of_birth).toLocaleDateString('en-US', {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                            })
-                          : 'Not specified'}
+                        {athleteDetail.birth_year ?? 'Not specified'}
                       </p>
                     </div>
                   </div>
@@ -485,6 +489,9 @@ export default function AthleteDetailPanel({
                             <p className="font-black text-blue-900 text-xl">
                               {Math.round(result.points_earned)}
                             </p>
+                            {!result.is_counted && (
+                              <p className="text-xs text-gray-500 font-medium mt-1">Not counted</p>
+                            )}
                           </div>
                         </div>
 

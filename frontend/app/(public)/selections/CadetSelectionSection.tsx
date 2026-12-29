@@ -616,9 +616,9 @@ function AthleteDrawer({
                       <Calendar className="w-5 h-5 text-gray-600" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm text-gray-500 font-medium">Date of Birth</p>
+                      <p className="text-sm text-gray-500 font-medium">Year of Birth</p>
                       <p className="text-base font-semibold text-gray-900">
-                        {info?.date_of_birth ? formatDate(info.date_of_birth) : 'Not specified'}
+                        {info?.date_of_birth ? info.date_of_birth.slice(0, 4) : 'Not specified'}
                       </p>
                     </div>
                   </div>

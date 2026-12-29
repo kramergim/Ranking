@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
+import { CIRCUITS } from '@/lib/season';
 import Link from 'next/link';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 
@@ -17,6 +18,8 @@ export default function EditEventPage({ params }: PageProps) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // False until the events.circuit column exists (5_types_competitions.sql)
+  const [hasCircuit, setHasCircuit] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -26,6 +29,7 @@ export default function EditEventPage({ params }: PageProps) {
     country: '',
     event_type: 'Tournoi',
     level: '',
+    circuit: '',
     coefficient: 1,
     description: '',
     info_url: '',
@@ -47,6 +51,7 @@ export default function EditEventPage({ params }: PageProps) {
 
       if (error) throw error;
       if (data) {
+        setHasCircuit('circuit' in data);
         setFormData({
           name: data.name,
           start_date: data.start_date || data.event_date || '',
@@ -55,6 +60,7 @@ export default function EditEventPage({ params }: PageProps) {
           country: data.country || '',
           event_type: data.event_type,
           level: data.level || '',
+          circuit: data.circuit || '',
           coefficient: data.coefficient,
           description: data.description || '',
           info_url: data.info_url || '',
@@ -89,6 +95,7 @@ export default function EditEventPage({ params }: PageProps) {
           country: formData.country || null,
           event_type: formData.event_type,
           level: formData.level || null,
+          ...(hasCircuit ? { circuit: formData.circuit || null } : {}),
           coefficient: Math.round(formData.coefficient),
           description: formData.description || null,
           info_url: formData.info_url || null,
@@ -260,6 +267,23 @@ export default function EditEventPage({ params }: PageProps) {
                 <option value="E5">E5</option>
                 <option value="E6">E6</option>
               </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Type pour la participation
+              </label>
+              <select
+                value={formData.circuit}
+                onChange={(e) => setFormData({ ...formData, circuit: e.target.value })}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">-- Sélectionner --</option>
+                {CIRCUITS.map((c) => (
+                  <option key={c.value} value={c.value}>{c.label}</option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-500 mt-1">Sans effet sur les points</p>
             </div>
 
             <div>

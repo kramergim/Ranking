@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowLeft, Calendar, Weight, User, Users, Award, Trophy, Target, Hash } from 'lucide-react';
 import ShareButtons from './ShareButtons';
 import { Metadata } from 'next';
+import { isInSnapshotSeason } from '@/lib/season';
 
 // Revalidate every 60 seconds (ISR)
 export const revalidate = 60;
@@ -63,6 +64,7 @@ interface AthleteResult {
   calculation_explanation: string | null;
   result_age_category: string | null;
   result_weight_category: string | null;
+  is_counted: boolean;
 }
 
 // Category the athlete competed in for a given tournament (can differ per event)
@@ -80,7 +82,7 @@ interface AthleteDetail {
   gender: string;
   hub_level: string | null;
   photo_url: string | null;
-  date_of_birth: string | null;
+  birth_year: number | null;
   total_points: number;
   current_year_points: number;
   last_year_pts: number;
@@ -104,10 +106,10 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
     notFound();
   }
 
-  // Fetch date of birth
+  // Only the birth year is public (never request the full date of birth)
   const { data: athleteData } = await supabase
     .from('athletes')
-    .select('date_of_birth')
+    .select('birth_year')
     .eq('id', athleteId)
     .single();
 
@@ -124,10 +126,17 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
     (resultCategories || []).map((row: any) => [row.id, row])
   );
 
+  // Results beyond the season's best-results limit (none before 2027)
+  const { data: uncountedData } = await supabase.rpc('public_uncounted_results', {
+    p_snapshot_id: snapshotId,
+    p_athlete_id: athleteId,
+  });
+  const uncounted = new Set((uncountedData || []).map((row: any) => row.result_id));
+
   // Group results
   const firstRow = data[0];
   const results: AthleteResult[] = data
-    .filter((row) => row.result_id)
+    .filter((row) => row.result_id && isInSnapshotSeason(row.event_date, row.snapshot_date))
     .map((row) => ({
       event_id: row.event_id,
       event_name: row.event_name,
@@ -140,6 +149,7 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
       calculation_explanation: row.calculation_explanation,
       result_age_category: categoryByResultId.get(row.result_id)?.age_category ?? null,
       result_weight_category: categoryByResultId.get(row.result_id)?.weight_category ?? null,
+      is_counted: !uncounted.has(row.result_id),
     }));
 
   const athleteDetail: AthleteDetail = {
@@ -151,7 +161,7 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
     gender: firstRow.gender,
     hub_level: firstRow.hub_level,
     photo_url: firstRow.photo_url,
-    date_of_birth: athleteData?.date_of_birth || null,
+    birth_year: athleteData?.birth_year || null,
     total_points: firstRow.total_points,
     current_year_points: firstRow.current_year_points,
     last_year_pts: firstRow.last_year_pts,
@@ -279,14 +289,9 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
             ) : (
               <div className="bg-white rounded-xl p-6 shadow-sm text-center">
                 <Calendar className="w-8 h-8 text-red-600 mx-auto mb-3" />
-                <p className="text-sm text-gray-500 mb-1">Birth Date</p>
+                <p className="text-sm text-gray-500 mb-1">Birth Year</p>
                 <p className="text-lg font-bold text-gray-900">
-                  {athleteDetail.date_of_birth
-                    ? new Date(athleteDetail.date_of_birth).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                      })
-                    : '-'}
+                  {athleteDetail.birth_year ?? '-'}
                 </p>
               </div>
             )}
@@ -399,6 +404,9 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
                       <Award className="w-6 h-6 text-blue-600 mx-auto mb-2" />
                       <p className="text-xs text-blue-700 font-semibold mb-1 uppercase">Points</p>
                       <p className="font-black text-blue-900 text-2xl">{Math.round(result.points_earned)}</p>
+                      {!result.is_counted && (
+                        <p className="text-xs text-gray-500 font-semibold mt-1">Not counted</p>
+                      )}
                     </div>
                   </div>
 

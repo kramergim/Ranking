@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
+import { AGE_CATEGORY_HINT } from '@/lib/season';
 import Link from 'next/link';
 import { ArrowLeft, Upload, X } from 'lucide-react';
 
@@ -237,7 +238,7 @@ export default function NewAthletePage() {
                 </span>
               </div>
               <p className="text-xs text-gray-500 mt-1">
-                Cadet (2012-2014) • Junior (2009-2011) • Senior (≤2008)
+                {AGE_CATEGORY_HINT}
               </p>
             </div>
 
