@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase/client';
+import { CadetSelection } from '@/lib/selection';
 import {
   Award,
   Info,
@@ -18,8 +19,6 @@ import {
   Hash,
 } from 'lucide-react';
 
-// Eligibility threshold (points) defined by the selection regulations.
-const ELIGIBILITY_THRESHOLD = 45;
 const ALL = 'ALL';
 
 interface LadderRow {
@@ -111,7 +110,7 @@ function MedalsCell({
   );
 }
 
-export default function CadetSelectionSection() {
+export default function CadetSelectionSection({ selection }: { selection: CadetSelection }) {
   const [gender, setGender] = useState<'M' | 'F'>('M');
   const [ladder, setLadder] = useState<LadderRow[]>([]);
   const [targetWeight, setTargetWeight] = useState<string>(ALL);
@@ -159,10 +158,16 @@ export default function CadetSelectionSection() {
       setError(null);
       try {
         const { data, error } = isAll
-          ? await supabase.rpc('cadet_points_overview', { p_gender: gender })
+          ? await supabase.rpc('cadet_points_overview', {
+              p_gender: gender,
+              p_year: selection.year,
+              p_cutoff: selection.cutoff,
+            })
           : await supabase.rpc('cadet_selection_points', {
               p_gender: gender,
               p_target_weight: targetWeight,
+              p_year: selection.year,
+              p_cutoff: selection.cutoff,
             });
         if (error) throw error;
         setRows((data as SelectionRow[]) || []);
@@ -175,7 +180,7 @@ export default function CadetSelectionSection() {
       }
     };
     loadRanking();
-  }, [gender, targetWeight, isAll]);
+  }, [gender, targetWeight, isAll, selection]);
 
   const eligibleCount = rows.filter((r) => r.is_eligible).length;
 
@@ -188,7 +193,7 @@ export default function CadetSelectionSection() {
             <Award className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
           </div>
           <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900">
-            Cadet Selection — European Championships
+            Cadet Selection — {selection.eventName}
           </h3>
         </div>
         <p className="text-xs sm:text-sm md:text-base text-gray-600 max-w-3xl">
@@ -250,7 +255,7 @@ export default function CadetSelectionSection() {
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-xl">
                 <CheckCircle2 className="w-4 h-4 text-green-700" />
                 <span className="text-sm font-semibold text-green-800">
-                  {eligibleCount} eligible (≥ {ELIGIBILITY_THRESHOLD} pts)
+                  {eligibleCount} eligible (≥ {selection.threshold} pts)
                 </span>
               </div>
             </div>
@@ -358,8 +363,8 @@ export default function CadetSelectionSection() {
             </p>
             <p>
               Only competitions listed in the Competitions section are taken into account; the last
-              competition counted is the Albanian Open (2 October). Reaching{' '}
-              <span className="font-semibold">{ELIGIBILITY_THRESHOLD} points</span> makes an athlete{' '}
+              competition counted is the {selection.lastCompetition}. Reaching{' '}
+              <span className="font-semibold">{selection.threshold} points</span> makes an athlete{' '}
               <span className="font-semibold">eligible</span> for selection. The final selection is
               then confirmed by the Executive Board among the eligible athletes.
             </p>
@@ -369,6 +374,7 @@ export default function CadetSelectionSection() {
       {/* Athlete detail drawer */}
       {selected && (
         <AthleteDrawer
+          selection={selection}
           athlete={selected}
           rankContext={isAll ? 'All categories' : targetWeight}
           onClose={() => setSelected(null)}
@@ -382,10 +388,12 @@ export default function CadetSelectionSection() {
 // Drawer: athlete profile — same aesthetic as the public rankings panel.
 // ---------------------------------------------------------------------------
 function AthleteDrawer({
+  selection,
   athlete,
   rankContext,
   onClose,
 }: {
+  selection: CadetSelection;
   athlete: SelectionRow;
   rankContext: string;
   onClose: () => void;
@@ -402,7 +410,11 @@ function AthleteDrawer({
       try {
         const [infoRes, compsRes] = await Promise.all([
           supabase.rpc('cadet_athlete_info', { p_athlete_id: athlete.athlete_id }),
-          supabase.rpc('cadet_athlete_competitions', { p_athlete_id: athlete.athlete_id }),
+          supabase.rpc('cadet_athlete_competitions', {
+            p_athlete_id: athlete.athlete_id,
+            p_year: selection.year,
+            p_cutoff: selection.cutoff,
+          }),
         ]);
         if (infoRes.error) throw infoRes.error;
         if (compsRes.error) throw compsRes.error;
@@ -417,7 +429,7 @@ function AthleteDrawer({
       }
     };
     load();
-  }, [athlete.athlete_id]);
+  }, [athlete.athlete_id, selection]);
 
   // Close on escape key
   useEffect(() => {

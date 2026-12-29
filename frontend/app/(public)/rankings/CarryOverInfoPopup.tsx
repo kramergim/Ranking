@@ -120,7 +120,7 @@ export default function CarryOverInfoPopup({ onClose }: CarryOverInfoPopupProps)
                     <li className="flex items-start gap-2">
                       <ArrowRight className="w-4 h-4 text-purple-600 mt-1 flex-shrink-0" />
                       <span className="text-purple-800">
-                        Carry-over applies only after earning at least <span className="font-bold">5 points</span> in a Coefficient 2 tournament in the new year
+                        Carry-over applies only after earning at least <span className="font-bold">5 points in total</span> in tournaments of Coefficient 2 or higher in the new year
                       </span>
                     </li>
                   </ul>

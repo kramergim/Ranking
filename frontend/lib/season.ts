@@ -45,3 +45,44 @@ export const PARTICIPATION_LIMITS: Record<
   Junior: { EG: 10, total: 14 },
   Senior: { total: 16 },
 };
+
+// Carry-over for athletes in their first year of an age category:
+// 20% of last year's points, unlocked by 5 points in coefficient 2+ events.
+export const FIRST_YEAR_CARRY_OVER_RATE = 0.2;
+export const CARRY_OVER_UNLOCK_POINTS = 5;
+
+export const isFirstYearInCategory = (birthYear: number, season: number): boolean =>
+  [12, 15, 18].includes(season - birthYear);
+
+export interface PendingCarryOver {
+  amount: number;
+  earned: number;
+  remaining: number;
+}
+
+export const getPendingCarryOver = (params: {
+  birthYear: number | null;
+  snapshotDate: string | null | undefined;
+  lastYearPoints: number;
+  carryOverPoints: number;
+  results: { event_coefficient: number; points_earned: number }[];
+}): PendingCarryOver | null => {
+  const { birthYear, snapshotDate, lastYearPoints, carryOverPoints, results } = params;
+  if (!birthYear || !snapshotDate || Number(snapshotDate.slice(0, 4)) !== CURRENT_SEASON) return null;
+  if (!isFirstYearInCategory(birthYear, CURRENT_SEASON) || !(lastYearPoints > 0) || carryOverPoints > 0) return null;
+  const earned = results
+    .filter((r) => Number(r.event_coefficient) >= 2)
+    .reduce((sum, r) => sum + Number(r.points_earned || 0), 0);
+  return {
+    amount: Math.round(lastYearPoints * FIRST_YEAR_CARRY_OVER_RATE * 10) / 10,
+    earned,
+    remaining: Math.max(0, CARRY_OVER_UNLOCK_POINTS - earned),
+  };
+};
+
+// Age groups of a competition (events.age_groups: 'C', 'CJ', 'CJS'...).
+export const AGE_GROUPS = [
+  { code: 'C', label: 'Cadets' },
+  { code: 'J', label: 'Juniors' },
+  { code: 'S', label: 'Seniors' },
+];

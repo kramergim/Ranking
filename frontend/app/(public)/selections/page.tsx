@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { Award } from 'lucide-react';
 import SelectionCriteria from './SelectionCriteria';
 import CadetSelectionSection from './CadetSelectionSection';
+import { ACTIVE_CADET_SELECTION } from '@/lib/selection';
 import DefaultBannerBackground from '@/app/components/DefaultBannerBackground';
 
 // Revalidate every 60 seconds (ISR)
@@ -125,10 +126,12 @@ export default async function SelectionsPage() {
           </div>
         )}
 
-        {/* Cadet Selection — European Championships (live points ranking) */}
-        <div className="mt-12">
-          <CadetSelectionSection />
-        </div>
+        {/* Live points ranking, only while a selection is running (lib/selection.ts) */}
+        {ACTIVE_CADET_SELECTION && (
+          <div className="mt-12">
+            <CadetSelectionSection selection={ACTIVE_CADET_SELECTION} />
+          </div>
+        )}
 
         {/* Selection Criteria & Eligibility Section */}
         <div className="mt-12">

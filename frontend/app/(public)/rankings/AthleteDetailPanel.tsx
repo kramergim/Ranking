@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 import { X, Calendar, Trophy, Target, Award, User, Users, Weight, Hash } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import ShareButtonsPanel from './ShareButtonsPanel';
-import { isInSnapshotSeason } from '@/lib/season';
+import PendingCarryOverCard from '@/app/components/PendingCarryOverCard';
+import { PendingCarryOver, getPendingCarryOver, isInSnapshotSeason } from '@/lib/season';
 
 interface AthleteResult {
   event_id: string;
@@ -44,6 +45,7 @@ interface AthleteDetail {
   carry_over_points: number;
   hub_bonus_points: number;
   ranking_position: number;
+  pending_carry_over: PendingCarryOver | null;
   results: AthleteResult[];
 }
 
@@ -153,6 +155,13 @@ export default function AthleteDetailPanel({
         carry_over_points: firstRow.carry_over_points || 0,
         hub_bonus_points: firstRow.hub_bonus_points || 0,
         ranking_position: firstRow.ranking_position,
+        pending_carry_over: getPendingCarryOver({
+          birthYear: athleteData?.birth_year || null,
+          snapshotDate: firstRow.snapshot_date,
+          lastYearPoints: Number(firstRow.last_year_pts || 0),
+          carryOverPoints: Number(firstRow.carry_over_points || 0),
+          results,
+        }),
         results,
       });
     } catch (err: any) {
@@ -313,6 +322,10 @@ export default function AthleteDetailPanel({
                   />
                 </div>
               </div>
+
+              {athleteDetail.pending_carry_over && (
+                <PendingCarryOverCard pending={athleteDetail.pending_carry_over} />
+              )}
 
               {/* Athlete Identity Card */}
               <div className="bg-white/70 backdrop-blur-lg border border-white/40 rounded-2xl p-6 md:p-8 shadow-xl">

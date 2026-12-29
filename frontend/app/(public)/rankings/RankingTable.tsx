@@ -205,22 +205,22 @@ export default function RankingTable({ rankings, snapshotId }: RankingTableProps
           <table className="min-w-full">
             <thead>
               <tr className="bg-white/50 backdrop-blur-sm border-b border-white/40">
-                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">
+                <th className="px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-700">
                   Rank
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">
+                <th className="px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-700">
                   Athlete
                 </th>
-                <th className="px-6 py-4 text-left text-sm font-bold text-gray-700">
+                <th className="hidden md:table-cell px-3 md:px-6 py-4 text-left text-sm font-bold text-gray-700">
                   Club
                 </th>
-                <th className="px-6 py-4 text-center text-sm font-bold text-gray-700">
+                <th className="px-3 md:px-6 py-4 text-center text-sm font-bold text-gray-700">
                   Points
                 </th>
-                <th className="px-6 py-4 text-center text-sm font-bold text-gray-700">
+                <th className="hidden md:table-cell px-3 md:px-6 py-4 text-center text-sm font-bold text-gray-700">
                   Gender
                 </th>
-                <th className="px-6 py-4 text-center text-sm font-bold text-gray-700">
+                <th className="hidden md:table-cell px-3 md:px-6 py-4 text-center text-sm font-bold text-gray-700">
                   Weight
                 </th>
               </tr>
@@ -231,7 +231,7 @@ export default function RankingTable({ rankings, snapshotId }: RankingTableProps
                   key={`${ranking.ranking_position}-${ranking.athlete_name}`}
                   className="hover:bg-blue-50/30 transition-colors duration-150"
                 >
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 md:px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm ${
                         ranking.ranking_position === 1
@@ -246,26 +246,29 @@ export default function RankingTable({ rankings, snapshotId }: RankingTableProps
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-3 md:px-6 py-4 md:whitespace-nowrap">
                     <button
                       onClick={() => handleOpenAthleteDrawer(ranking.athlete_id)}
                       className="text-base font-semibold text-red-900 hover:text-red-950 hover:underline transition-colors cursor-pointer text-left"
                     >
                       {ranking.athlete_name}
                     </button>
+                    <p className="md:hidden text-xs text-gray-500 mt-0.5">
+                      {[ranking.gender, ranking.weight_category, ranking.club].filter(Boolean).join(' · ')}
+                    </p>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                  <td className="hidden md:table-cell px-3 md:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {ranking.club || '-'}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-center">
+                  <td className="px-3 md:px-6 py-4 whitespace-nowrap text-center">
                     <span className="inline-flex items-center px-3 py-1 rounded-lg bg-blue-50 text-blue-900 font-bold text-sm">
                       {Math.round(ranking.total_points)} pts
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 text-center">
+                  <td className="hidden md:table-cell px-3 md:px-6 py-4 whitespace-nowrap text-sm text-gray-600 text-center">
                     {ranking.gender === 'M' ? 'Male' : ranking.gender === 'F' ? 'Female' : '-'}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 text-center">
+                  <td className="hidden md:table-cell px-3 md:px-6 py-4 whitespace-nowrap text-sm text-gray-600 text-center">
                     {ranking.weight_category || '-'}
                   </td>
                 </tr>

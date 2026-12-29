@@ -111,6 +111,10 @@ export default function SelectionCriteria() {
                   <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
                   <span className="text-sm text-gray-700">Byes are counted as wins only for seeded athletes who win their subsequent match</span>
                 </li>
+                <li className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                  <span className="text-sm text-gray-700"><span className="font-semibold">Equal points:</span> the best result at the highest coefficient decides. If still equal, athletes share the same rank</span>
+                </li>
               </ul>
             </div>
           </div>

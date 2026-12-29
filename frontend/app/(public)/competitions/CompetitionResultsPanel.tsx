@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase/client';
+import AgeGroupSquares from '@/app/components/AgeGroupSquares';
 import { X, Trophy, User, Award, TrendingUp, Info, Grid3X3 } from 'lucide-react';
 
 interface Result {
@@ -24,6 +25,8 @@ interface CompetitionResultsPanelProps {
   eventName: string;
   infoUrl?: string | null;
   drawsUrl?: string | null;
+  description?: string | null;
+  ageGroups?: string | null;
   onClose: () => void;
 }
 
@@ -32,6 +35,8 @@ export default function CompetitionResultsPanel({
   eventName,
   infoUrl,
   drawsUrl,
+  description,
+  ageGroups,
   onClose,
 }: CompetitionResultsPanelProps) {
   const [results, setResults] = useState<Result[]>([]);
@@ -55,12 +60,12 @@ export default function CompetitionResultsPanel({
           final_rank,
           matches_won,
           points_earned,
+          age_category,
+          weight_category,
           athletes!inner (
             first_name,
             last_name,
             club,
-            age_category,
-            weight_category,
             gender
           )
         `)
@@ -84,8 +89,9 @@ export default function CompetitionResultsPanel({
           ? `${result.athletes.first_name} ${result.athletes.last_name}`
           : 'Unknown',
         club: result.athletes?.club || '',
-        age_category: result.athletes?.age_category || '',
-        weight_category: result.athletes?.weight_category || '',
+        // Category fought in this competition, not the current profile
+        age_category: result.age_category || '',
+        weight_category: result.weight_category || '',
         gender: result.athletes?.gender || '',
       }));
 
@@ -140,6 +146,13 @@ export default function CompetitionResultsPanel({
 
         {/* Content */}
         <div className="p-6">
+          {(ageGroups || description) && (
+            <div className="flex items-start gap-3 mb-6">
+              <AgeGroupSquares groups={ageGroups} />
+              {description && <p className="text-sm text-gray-600 pt-1 whitespace-pre-line">{description}</p>}
+            </div>
+          )}
+
           {/* URL Links */}
           {(infoUrl || drawsUrl) && (
             <div className="flex gap-3 mb-6">

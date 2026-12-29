@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Calendar, MapPin, Award, TrendingUp, Search, Info, Grid3X3, ChevronDown } from 'lucide-react';
 import CompetitionResultsPanel from './CompetitionResultsPanel';
+import AgeGroupSquares from '@/app/components/AgeGroupSquares';
 
 interface Event {
   id: string;
@@ -16,6 +17,8 @@ interface Event {
   event_type: string | null;
   info_url: string | null;
   draws_url: string | null;
+  description?: string | null;
+  age_groups?: string | null;
 }
 
 interface CompetitionsClientProps {
@@ -125,6 +128,12 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
               {event.name}
             </h2>
 
+            {event.age_groups && (
+              <div className={`mb-2 md:mb-3 ${isPast ? 'opacity-60' : ''}`}>
+                <AgeGroupSquares groups={event.age_groups} />
+              </div>
+            )}
+
             {/* Location */}
             <div className={`flex items-center gap-2 mb-1 md:mb-2 ${isPast ? 'text-gray-500' : 'text-gray-600'}`}>
               <MapPin className={`w-4 h-4 md:w-5 md:h-5 flex-shrink-0 ${isPast ? 'text-gray-400' : 'text-blue-600'}`} />
@@ -231,6 +240,12 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
         </div>
       </div>
 
+      {initialEvents.some((event) => event.age_groups) && (
+        <div className="mb-4 px-1">
+          <AgeGroupSquares legend />
+        </div>
+      )}
+
       {!filteredEvents || filteredEvents.length === 0 ? (
         <div className="bg-white/60 backdrop-blur-lg rounded-2xl p-8 md:p-12 text-center border border-white/40 shadow-lg">
           <Calendar className="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-4" />
@@ -275,6 +290,8 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
           eventName={selectedEvent.name}
           infoUrl={selectedEvent.info_url}
           drawsUrl={selectedEvent.draws_url}
+          description={selectedEvent.description}
+          ageGroups={selectedEvent.age_groups}
           onClose={() => setSelectedEvent(null)}
         />
       )}

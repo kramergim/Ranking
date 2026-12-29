@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { ArrowLeft, Calendar, Weight, User, Users, Award, Trophy, Target, Hash } from 'lucide-react';
 import ShareButtons from './ShareButtons';
 import { Metadata } from 'next';
-import { isInSnapshotSeason } from '@/lib/season';
+import PendingCarryOverCard from '@/app/components/PendingCarryOverCard';
+import { getPendingCarryOver, isInSnapshotSeason } from '@/lib/season';
 
 // Revalidate every 60 seconds (ISR)
 export const revalidate = 60;
@@ -169,6 +170,14 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
     results,
   };
 
+  const pendingCarryOver = getPendingCarryOver({
+    birthYear: athleteDetail.birth_year,
+    snapshotDate: firstRow.snapshot_date,
+    lastYearPoints: Number(firstRow.last_year_pts || 0),
+    carryOverPoints: Number(firstRow.carry_over_points || 0),
+    results,
+  });
+
   const getOrdinal = (rank: number) => {
     if (rank === 1) return 'st';
     if (rank === 2) return 'nd';
@@ -327,6 +336,14 @@ export default async function AthleteDetailPage({ params, searchParams }: PagePr
           </div>
         </div>
       </section>
+
+      {pendingCarryOver && (
+        <section className="pb-12 md:pb-16 bg-white">
+          <div className="max-w-5xl mx-auto px-4">
+            <PendingCarryOverCard pending={pendingCarryOver} />
+          </div>
+        </section>
+      )}
 
       {/* TOURNAMENT RESULTS */}
       <section className="py-12 md:py-16 bg-gray-50">

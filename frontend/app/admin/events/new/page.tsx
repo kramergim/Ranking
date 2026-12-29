@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
-import { CIRCUITS } from '@/lib/season';
+import { AGE_GROUPS, CIRCUITS } from '@/lib/season';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -21,6 +21,7 @@ export default function NewEventPage() {
     event_type: 'Tournoi',
     level: '',
     circuit: '',
+    age_groups: '',
     coefficient: 1,
     description: '',
     info_url: '',
@@ -48,6 +49,7 @@ export default function NewEventPage() {
           event_type: formData.event_type,
           level: formData.level || null,
           ...(formData.circuit ? { circuit: formData.circuit } : {}),
+          ...(formData.age_groups ? { age_groups: formData.age_groups } : {}),
           coefficient: Math.round(formData.coefficient),
           description: formData.description || null,
           info_url: formData.info_url || null,
@@ -197,6 +199,31 @@ export default function NewEventPage() {
                 <option value="E5">E5</option>
                 <option value="E6">E6</option>
               </select>
+            </div>
+
+            <div>
+              <span className="block text-sm font-medium text-gray-700 mb-1">Catégories d&apos;âge</span>
+              <div className="flex gap-4 py-2">
+                {AGE_GROUPS.map((g) => (
+                  <label key={g.code} className="inline-flex items-center gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      checked={formData.age_groups.includes(g.code)}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          age_groups: AGE_GROUPS.map((x) => x.code)
+                            .filter((code) => (code === g.code ? e.target.checked : formData.age_groups.includes(code)))
+                            .join(''),
+                        })
+                      }
+                      className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    />
+                    {g.label}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-gray-500">Affiche les carrés C / J / S et complète la description</p>
             </div>
 
             <div>

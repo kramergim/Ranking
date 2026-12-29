@@ -4,11 +4,6 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import SnapshotSelect from './SnapshotSelect';
 import RankingTable from './RankingTable';
-import CarryOverInfoPopup from './CarryOverInfoPopup';
-
-// Temporarily hides the carry-over info popup. Set back to true to restore the
-// previous behaviour (popup shown on every visit, dismissable by the user).
-const SHOW_CARRY_OVER_INFO = false;
 
 interface Snapshot {
   id: string;
@@ -43,7 +38,6 @@ export default function RankingsClient({ initialSnapshots }: RankingsClientProps
   const [rankings, setRankings] = useState<Ranking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showCarryOverPopup, setShowCarryOverPopup] = useState(SHOW_CARRY_OVER_INFO);
 
   // Load rankings when snapshot changes
   useEffect(() => {
@@ -61,7 +55,8 @@ export default function RankingsClient({ initialSnapshots }: RankingsClientProps
         .from('public_rankings')
         .select('*')
         .eq('snapshot_id', snapshotId)
-        .order('ranking_position', { ascending: true });
+        .order('ranking_position', { ascending: true })
+        .order('athlete_name', { ascending: true });
 
       if (error) throw error;
 
@@ -114,11 +109,6 @@ export default function RankingsClient({ initialSnapshots }: RankingsClientProps
         <div className="bg-white/70 backdrop-blur-xl rounded-xl md:rounded-2xl shadow-xl border border-white/30 p-4 md:p-6 lg:p-8">
           <RankingTable rankings={rankings} snapshotId={selectedSnapshotId} />
         </div>
-      )}
-
-      {/* Carry-Over Info Popup */}
-      {SHOW_CARRY_OVER_INFO && showCarryOverPopup && (
-        <CarryOverInfoPopup onClose={() => setShowCarryOverPopup(false)} />
       )}
     </>
   );

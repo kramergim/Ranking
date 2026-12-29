@@ -30,7 +30,7 @@ export default async function SelectionDetailPage({ params }: PageProps) {
   }
 
   // Fetch selected athletes
-  const { data: decisions, error: decisionsError } = await supabase
+  const { data: currentDecisions, error: decisionsError } = await supabase
     .from('public_selections')
     .select('*')
     .eq('selection_event_id', id)
@@ -48,6 +48,18 @@ export default async function SelectionDetailPage({ params }: PageProps) {
       </div>
     );
   }
+
+  // Age and weight category frozen at selection time (the profile changes later)
+  const { data: frozen } = await supabase
+    .from('public_selection_categories')
+    .select('athlete_id, age_category, weight_category')
+    .eq('selection_event_id', id);
+  const frozenByAthlete = new Map((frozen || []).map((row: any) => [row.athlete_id, row]));
+  const decisions = (currentDecisions || []).map((decision: any) => ({
+    ...decision,
+    age_category: frozenByAthlete.get(decision.athlete_id)?.age_category || decision.age_category,
+    weight_category: frozenByAthlete.get(decision.athlete_id)?.weight_category || decision.weight_category,
+  }));
 
   const displayDate = new Date(eventData.event_date).toLocaleDateString('en-US', {
     year: 'numeric',
