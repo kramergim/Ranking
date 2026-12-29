@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import { AGE_GROUPS, CIRCUITS } from '@/lib/season';
+import { DrawLink, cleanDraws } from '@/lib/draws';
+import DrawsField from '../DrawsField';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -25,7 +27,7 @@ export default function NewEventPage() {
     coefficient: 1,
     description: '',
     info_url: '',
-    draws_url: '',
+    draws: [] as DrawLink[],
     is_published: false,
   });
 
@@ -37,6 +39,7 @@ export default function NewEventPage() {
     try {
       const startDate = new Date(formData.start_date);
       const year = startDate.getFullYear();
+      const draws = cleanDraws(formData.draws);
 
       const { error: insertError } = await supabase.from('events').insert([
         {
@@ -53,7 +56,8 @@ export default function NewEventPage() {
           coefficient: Math.round(formData.coefficient),
           description: formData.description || null,
           info_url: formData.info_url || null,
-          draws_url: formData.draws_url || null,
+          draws_url: draws[0]?.url || null,
+          ...(draws.length > 1 || draws[0]?.label ? { draws_links: draws } : {}),
           is_published: formData.is_published,
           year,
         },
@@ -284,18 +288,7 @@ export default function NewEventPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Competition Draws URL
-              </label>
-              <input
-                type="url"
-                value={formData.draws_url}
-                onChange={(e) => setFormData({ ...formData, draws_url: e.target.value })}
-                placeholder="https://..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
+            <DrawsField value={formData.draws} onChange={(draws) => setFormData({ ...formData, draws })} />
 
             <div className="flex items-center">
               <input

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase/client';
+import { DrawLink } from '@/lib/draws';
 import AgeGroupSquares from '@/app/components/AgeGroupSquares';
 import { X, Trophy, User, Award, TrendingUp, Info, Grid3X3 } from 'lucide-react';
 
@@ -24,7 +25,7 @@ interface CompetitionResultsPanelProps {
   eventId: string;
   eventName: string;
   infoUrl?: string | null;
-  drawsUrl?: string | null;
+  draws?: DrawLink[];
   description?: string | null;
   ageGroups?: string | null;
   onClose: () => void;
@@ -34,7 +35,7 @@ export default function CompetitionResultsPanel({
   eventId,
   eventName,
   infoUrl,
-  drawsUrl,
+  draws = [],
   description,
   ageGroups,
   onClose,
@@ -154,8 +155,8 @@ export default function CompetitionResultsPanel({
           )}
 
           {/* URL Links */}
-          {(infoUrl || drawsUrl) && (
-            <div className="flex gap-3 mb-6">
+          {(infoUrl || draws.length > 0) && (
+            <div className="flex flex-wrap gap-3 mb-6">
               {infoUrl && (
                 <a
                   href={infoUrl}
@@ -167,17 +168,18 @@ export default function CompetitionResultsPanel({
                   Competition Info
                 </a>
               )}
-              {drawsUrl && (
+              {draws.map((draw) => (
                 <a
-                  href={drawsUrl}
+                  key={draw.url + draw.label}
+                  href={draw.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-100 text-purple-700 rounded-xl text-sm font-semibold hover:bg-purple-200 transition-colors border border-purple-200"
                 >
                   <Grid3X3 className="w-5 h-5" />
-                  Draws
+                  {['Draws', draw.label].filter(Boolean).join(' ')}
                 </a>
-              )}
+              ))}
             </div>
           )}
 

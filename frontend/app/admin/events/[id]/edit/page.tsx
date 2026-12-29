@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import { AGE_GROUPS, CIRCUITS } from '@/lib/season';
+import { DrawLink, cleanDraws, getDraws } from '@/lib/draws';
+import DrawsField from '../../DrawsField';
 import Link from 'next/link';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 
@@ -22,6 +24,8 @@ export default function EditEventPage({ params }: PageProps) {
   const [hasCircuit, setHasCircuit] = useState(false);
   // False until the events.age_groups column exists (12_calendrier_et_egalites.sql)
   const [hasAgeGroups, setHasAgeGroups] = useState(false);
+  // False until the events.draws_links column exists (14_plusieurs_draws.sql)
+  const [hasDrawsLinks, setHasDrawsLinks] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -36,7 +40,7 @@ export default function EditEventPage({ params }: PageProps) {
     coefficient: 1,
     description: '',
     info_url: '',
-    draws_url: '',
+    draws: [] as DrawLink[],
     is_published: false,
   });
 
@@ -56,6 +60,7 @@ export default function EditEventPage({ params }: PageProps) {
       if (data) {
         setHasCircuit('circuit' in data);
         setHasAgeGroups('age_groups' in data);
+        setHasDrawsLinks('draws_links' in data);
         setFormData({
           name: data.name,
           start_date: data.start_date || data.event_date || '',
@@ -69,7 +74,7 @@ export default function EditEventPage({ params }: PageProps) {
           coefficient: data.coefficient,
           description: data.description || '',
           info_url: data.info_url || '',
-          draws_url: data.draws_url || '',
+          draws: getDraws(data).length > 0 ? getDraws(data) : data.draws_url ? [{ label: '', url: data.draws_url }] : [],
           is_published: data.is_published ?? false,
         });
       }
@@ -88,6 +93,10 @@ export default function EditEventPage({ params }: PageProps) {
     try {
       const startDate = new Date(formData.start_date);
       const year = startDate.getFullYear();
+      const draws = cleanDraws(formData.draws);
+      if (!hasDrawsLinks && draws.length > 1) {
+        throw new Error('Pour enregistrer plusieurs draws, exécute d\'abord le script 14_plusieurs_draws.sql dans Supabase.');
+      }
 
       const { error: updateError } = await supabase
         .from('events')
@@ -105,7 +114,8 @@ export default function EditEventPage({ params }: PageProps) {
           coefficient: Math.round(formData.coefficient),
           description: formData.description || null,
           info_url: formData.info_url || null,
-          draws_url: formData.draws_url || null,
+          draws_url: draws[0]?.url || null,
+          ...(hasDrawsLinks ? { draws_links: draws } : {}),
           is_published: formData.is_published,
           year,
         })
@@ -358,18 +368,7 @@ export default function EditEventPage({ params }: PageProps) {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Competition Draws URL
-              </label>
-              <input
-                type="url"
-                value={formData.draws_url}
-                onChange={(e) => setFormData({ ...formData, draws_url: e.target.value })}
-                placeholder="https://..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
+            <DrawsField value={formData.draws} onChange={(draws) => setFormData({ ...formData, draws })} />
 
             <div className="flex items-center">
               <input

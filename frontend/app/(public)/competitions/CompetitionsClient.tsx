@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Calendar, MapPin, Award, TrendingUp, Search, Info, Grid3X3, ChevronDown } from 'lucide-react';
 import CompetitionResultsPanel from './CompetitionResultsPanel';
+import { DrawLink, getDraws } from '@/lib/draws';
 import AgeGroupSquares from '@/app/components/AgeGroupSquares';
 
 interface Event {
@@ -17,6 +18,7 @@ interface Event {
   event_type: string | null;
   info_url: string | null;
   draws_url: string | null;
+  draws_links?: DrawLink[] | null;
   description?: string | null;
   age_groups?: string | null;
 }
@@ -98,6 +100,7 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
   };
 
   const renderEventCard = (event: Event, isPast: boolean) => {
+    const draws = getDraws(event);
     const displayDate = new Date(event.start_date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
@@ -180,8 +183,8 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
             )}
 
             {/* URL Links */}
-            {(event.info_url || event.draws_url) && (
-              <div className="flex gap-2">
+            {(event.info_url || draws.length > 0) && (
+              <div className="flex flex-wrap md:justify-end gap-2">
                 {event.info_url && (
                   <a
                     href={event.info_url}
@@ -198,9 +201,10 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
                     Info
                   </a>
                 )}
-                {event.draws_url && (
+                {draws.map((draw) => (
                   <a
-                    href={event.draws_url}
+                    key={draw.url + draw.label}
+                    href={draw.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
@@ -211,9 +215,9 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
                     }`}
                   >
                     <Grid3X3 className="w-3 h-3 md:w-4 md:h-4" />
-                    Draws
+                    {['Draws', draw.label].filter(Boolean).join(' ')}
                   </a>
-                )}
+                ))}
               </div>
             )}
           </div>
@@ -289,7 +293,7 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
           eventId={selectedEvent.id}
           eventName={selectedEvent.name}
           infoUrl={selectedEvent.info_url}
-          drawsUrl={selectedEvent.draws_url}
+          draws={getDraws(selectedEvent)}
           description={selectedEvent.description}
           ageGroups={selectedEvent.age_groups}
           onClose={() => setSelectedEvent(null)}

@@ -2,7 +2,9 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Pencil, ChevronUp, ChevronDown } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Pencil, ChevronUp, ChevronDown, Eye, EyeOff } from 'lucide-react';
+import { setSelectionPublished } from '@/lib/selectionPublication';
 
 type Selection = {
   id: string;
@@ -19,6 +21,29 @@ type SortField = 'name' | 'date' | 'location' | 'status' | 'is_published';
 export default function SelectionsTable({ selections }: { selections: Selection[] }) {
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+
+  const router = useRouter();
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleToggle = async (selection: Selection) => {
+    const publish = !selection.is_published;
+    const question = publish
+      ? `Publier « ${selection.name} » ? La sélection sera visible par le public.`
+      : `Masquer « ${selection.name} » du site public ? Les données sont conservées.`;
+    if (!confirm(question)) return;
+
+    setSavingId(selection.id);
+    setError(null);
+    try {
+      await setSelectionPublished(selection.id, publish);
+      router.refresh();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSavingId(null);
+    }
+  };
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -74,6 +99,7 @@ export default function SelectionsTable({ selections }: { selections: Selection[
 
   return (
     <div className="bg-white rounded-lg shadow overflow-x-auto">
+      {error && <p className="bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
@@ -148,6 +174,14 @@ export default function SelectionsTable({ selections }: { selections: Selection[
                 </span>
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <button
+                  onClick={() => handleToggle(selection)}
+                  disabled={savingId === selection.id}
+                  className="inline-flex items-center mr-4 text-gray-600 hover:text-gray-900 disabled:opacity-50"
+                >
+                  {selection.is_published ? <EyeOff className="w-4 h-4 mr-1" /> : <Eye className="w-4 h-4 mr-1" />}
+                  {selection.is_published ? 'Masquer' : 'Publier'}
+                </button>
                 <Link
                   href={`/admin/selections/${selection.id}`}
                   className="inline-flex items-center text-blue-600 hover:text-blue-900"

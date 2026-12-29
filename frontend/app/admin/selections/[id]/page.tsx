@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import Link from 'next/link';
-import { ArrowLeft, FileCheck, Trash2, Plus } from 'lucide-react';
+import { ArrowLeft, EyeOff, FileCheck, Trash2, Plus } from 'lucide-react';
+import { setSelectionPublished } from '@/lib/selectionPublication';
 
 interface PageProps {
   params: {
@@ -103,8 +104,20 @@ export default function ManageSelectionPage({ params }: PageProps) {
     }
   };
 
+  const handleHide = async () => {
+    if (!confirm('Masquer cette sélection du site public ? Les données sont conservées.')) return;
+
+    try {
+      await setSelectionPublished(params.id, false);
+      await loadData();
+      router.refresh();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
   const handleDelete = async () => {
-    if (!confirm('Supprimer cette sélection ?')) return;
+    if (!confirm('Supprimer définitivement cette sélection ? Pour la cacher seulement, utilise « Masquer ».')) return;
 
     try {
       const { error: deleteError } = await supabase
@@ -209,6 +222,15 @@ export default function ManageSelectionPage({ params }: PageProps) {
               >
                 <FileCheck className="w-4 h-4 mr-2" />
                 Publier
+              </button>
+            )}
+            {selection.is_published && (
+              <button
+                onClick={handleHide}
+                className="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+              >
+                <EyeOff className="w-4 h-4 mr-2" />
+                Masquer
               </button>
             )}
             <button
