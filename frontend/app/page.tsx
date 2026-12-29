@@ -127,7 +127,7 @@ export default async function HomePage() {
           <div className="max-w-3xl bg-white/60 backdrop-blur-lg rounded-2xl p-8 border border-white/30 shadow-lg">
             <h2 className="text-3xl font-bold text-gray-900 mb-4">Points System</h2>
             <p className="text-lg text-gray-700 leading-relaxed">
-              Athlete Performances are calculated using tournament coefficients (1-5 based on importance),
+              Athlete Performances are calculated using tournament coefficients (1-6 based on importance),
               placement points, and match wins. A minimum of 2 wins is required for medals to count.
               Previous year results contribute to overall scoring for continuity.
             </p>
