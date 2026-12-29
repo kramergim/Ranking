@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import Link from 'next/link';
-import { ArrowLeft, FileCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, EyeOff, FileCheck, Pencil, Trash2 } from 'lucide-react';
 
 interface PageProps {
   params: {
@@ -63,8 +63,36 @@ export default function ViewSnapshotPage({ params }: PageProps) {
     }
   };
 
+  // Published snapshots are locked: renaming and hiding go through an
+  // admin-only database function (8_gerer_classements_publies.sql).
+  const updateSnapshot = async (title: string, isPublished: boolean) => {
+    setError(null);
+    const { error: rpcError } = await supabase.rpc('admin_update_snapshot', {
+      p_snapshot_id: params.id,
+      p_title: title,
+      p_is_published: isPublished,
+    });
+    if (rpcError) {
+      setError(rpcError.message);
+      return;
+    }
+    await loadSnapshot();
+    router.refresh();
+  };
+
+  const handleRename = () => {
+    const title = prompt('Nouveau titre du classement :', snapshot.title || '')?.trim();
+    if (!title || title === snapshot.title) return;
+    updateSnapshot(title, snapshot.is_published);
+  };
+
+  const handleHide = () => {
+    if (!confirm('Masquer ce classement du site public ? Les données sont conservées.')) return;
+    updateSnapshot(snapshot.title || `${snapshot.snapshot_month}/${snapshot.snapshot_year}`, false);
+  };
+
   const handleDelete = async () => {
-    if (!confirm('Supprimer ce snapshot ?')) return;
+    if (!confirm('Supprimer définitivement ce classement et ses données ? Pour le cacher seulement, utilise « Masquer ».')) return;
 
     try {
       const { error: deleteError } = await supabase
@@ -116,6 +144,22 @@ export default function ViewSnapshotPage({ params }: PageProps) {
               >
                 <FileCheck className="w-4 h-4 mr-2" />
                 Publier
+              </button>
+            )}
+            <button
+              onClick={handleRename}
+              className="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+            >
+              <Pencil className="w-4 h-4 mr-2" />
+              Renommer
+            </button>
+            {snapshot.is_published && (
+              <button
+                onClick={handleHide}
+                className="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+              >
+                <EyeOff className="w-4 h-4 mr-2" />
+                Masquer
               </button>
             )}
             <button
