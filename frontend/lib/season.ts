@@ -86,3 +86,18 @@ export const AGE_GROUPS = [
   { code: 'J', label: 'Juniors' },
   { code: 'S', label: 'Seniors' },
 ];
+
+// From 2027, G tournaments are listed for some age groups, but the results of
+// the others count too. Returns those other groups. Championships excluded.
+export const getAlsoCountingGroups = (event: {
+  year?: number | null;
+  level?: string | null;
+  circuit?: string | null;
+  age_groups?: string | null;
+}): string => {
+  const isOpenGTournament = event.circuit === 'EG' && /^G\d/.test(event.level || '');
+  if (!isOpenGTournament || !event.age_groups || (event.year || 0) < 2027) return '';
+  return AGE_GROUPS.map((g) => g.code)
+    .filter((code) => !event.age_groups!.includes(code))
+    .join('');
+};

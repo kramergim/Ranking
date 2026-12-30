@@ -4,12 +4,13 @@ import { useState, useEffect, useMemo } from 'react';
 import { Calendar, MapPin, Award, TrendingUp, Search, Info, Grid3X3, ChevronDown } from 'lucide-react';
 import CompetitionResultsPanel from './CompetitionResultsPanel';
 import { DrawLink, getDraws } from '@/lib/draws';
-import AgeGroupSquares from '@/app/components/AgeGroupSquares';
+import AgeGroupSquares, { AgeGroupLegend } from '@/app/components/AgeGroupSquares';
+import { getAlsoCountingGroups } from '@/lib/season';
 
 interface Event {
   id: string;
   name: string;
-  start_date: string;
+  start_date: string | null; // null = date to be confirmed
   end_date: string | null;
   city: string;
   country: string | null;
@@ -21,6 +22,8 @@ interface Event {
   draws_links?: DrawLink[] | null;
   description?: string | null;
   age_groups?: string | null;
+  circuit?: string | null;
+  year?: number | null;
 }
 
 interface CompetitionsClientProps {
@@ -28,6 +31,7 @@ interface CompetitionsClientProps {
 }
 
 function isEventPast(event: Event): boolean {
+  if (!event.start_date) return false;
   const compareDate = event.end_date ? new Date(event.end_date) : new Date(event.start_date);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -101,13 +105,15 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
 
   const renderEventCard = (event: Event, isPast: boolean) => {
     const draws = getDraws(event);
-    const displayDate = new Date(event.start_date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+    const displayDate = event.start_date
+      ? new Date(event.start_date).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        })
+      : 'Date to be confirmed';
 
-    const endDate = event.end_date
+    const endDate = event.start_date && event.end_date
       ? new Date(event.end_date).toLocaleDateString('en-US', {
           month: 'short',
           day: 'numeric',
@@ -133,7 +139,7 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
 
             {event.age_groups && (
               <div className={`mb-2 md:mb-3 ${isPast ? 'opacity-60' : ''}`}>
-                <AgeGroupSquares groups={event.age_groups} />
+                <AgeGroupSquares groups={event.age_groups} alsoCounts={getAlsoCountingGroups(event)} />
               </div>
             )}
 
@@ -246,7 +252,7 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
 
       {initialEvents.some((event) => event.age_groups) && (
         <div className="mb-4 px-1">
-          <AgeGroupSquares legend />
+          <AgeGroupLegend />
         </div>
       )}
 
@@ -296,6 +302,7 @@ export default function CompetitionsClient({ initialEvents }: CompetitionsClient
           draws={getDraws(selectedEvent)}
           description={selectedEvent.description}
           ageGroups={selectedEvent.age_groups}
+          alsoCounts={getAlsoCountingGroups(selectedEvent)}
           onClose={() => setSelectedEvent(null)}
         />
       )}

@@ -28,6 +28,7 @@ interface CompetitionResultsPanelProps {
   draws?: DrawLink[];
   description?: string | null;
   ageGroups?: string | null;
+  alsoCounts?: string;
   onClose: () => void;
 }
 
@@ -38,6 +39,7 @@ export default function CompetitionResultsPanel({
   draws = [],
   description,
   ageGroups,
+  alsoCounts,
   onClose,
 }: CompetitionResultsPanelProps) {
   const [results, setResults] = useState<Result[]>([]);
@@ -149,7 +151,7 @@ export default function CompetitionResultsPanel({
         <div className="p-6">
           {(ageGroups || description) && (
             <div className="flex items-start gap-3 mb-6">
-              <AgeGroupSquares groups={ageGroups} />
+              <AgeGroupSquares groups={ageGroups} alsoCounts={alsoCounts} />
               {description && <p className="text-sm text-gray-600 pt-1 whitespace-pre-line">{description}</p>}
             </div>
           )}

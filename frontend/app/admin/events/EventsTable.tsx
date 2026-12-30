@@ -146,7 +146,7 @@ export default function EventsTable({ events }: { events: Event[] }) {
                 </div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {new Date(event.start_date || event.event_date).toLocaleDateString('fr-CH')}
+                {event.start_date ? new Date(event.start_date).toLocaleDateString('fr-CH') : 'À confirmer'}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 {event.event_type}

@@ -113,6 +113,10 @@ export default function SelectionCriteria() {
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                  <span className="text-sm text-gray-700"><span className="font-semibold">G tournaments</span> count for all age categories. If a category is not listed for the tournament, it has a white square in the calendar and its results count too</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
                   <span className="text-sm text-gray-700"><span className="font-semibold">Equal points:</span> the best result at the highest coefficient decides. If still equal, athletes share the same rank</span>
                 </li>
               </ul>

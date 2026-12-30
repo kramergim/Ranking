@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
-import { AGE_GROUPS, CIRCUITS } from '@/lib/season';
+import { AGE_GROUPS, CIRCUITS, CURRENT_SEASON } from '@/lib/season';
 import { DrawLink, cleanDraws } from '@/lib/draws';
 import DrawsField from '../DrawsField';
 import Link from 'next/link';
@@ -18,6 +18,7 @@ export default function NewEventPage() {
     name: '',
     start_date: '',
     end_date: '',
+    date_tbd: false,
     city: '',
     country: '',
     event_type: 'Tournoi',
@@ -37,16 +38,17 @@ export default function NewEventPage() {
     setLoading(true);
 
     try {
-      const startDate = new Date(formData.start_date);
-      const year = startDate.getFullYear();
+      // The database needs a date for the season: 31 December while it is unknown
+      const eventDate = formData.date_tbd ? `${CURRENT_SEASON}-12-31` : formData.start_date;
+      const year = new Date(eventDate).getFullYear();
       const draws = cleanDraws(formData.draws);
 
       const { error: insertError } = await supabase.from('events').insert([
         {
           name: formData.name,
-          start_date: formData.start_date,
-          end_date: formData.end_date || formData.start_date,
-          event_date: formData.start_date, // Keep for compatibility
+          start_date: formData.date_tbd ? null : formData.start_date,
+          end_date: formData.date_tbd ? null : formData.end_date || formData.start_date,
+          event_date: eventDate, // Keep for compatibility
           city: formData.city || null,
           country: formData.country || null,
           event_type: formData.event_type,
@@ -110,14 +112,28 @@ export default function NewEventPage() {
               />
             </div>
 
+            <div className="md:col-span-2 flex items-center">
+              <input
+                type="checkbox"
+                id="date_tbd"
+                checked={formData.date_tbd}
+                onChange={(e) => setFormData({ ...formData, date_tbd: e.target.checked })}
+                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              />
+              <label htmlFor="date_tbd" className="ml-2 block text-sm text-gray-700">
+                Date à confirmer (le site affiche « Date to be confirmed »)
+              </label>
+            </div>
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Date de début *
               </label>
               <input
                 type="date"
-                required
-                value={formData.start_date}
+                required={!formData.date_tbd}
+                disabled={formData.date_tbd}
+                value={formData.date_tbd ? '' : formData.start_date}
                 onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
@@ -129,7 +145,8 @@ export default function NewEventPage() {
               </label>
               <input
                 type="date"
-                value={formData.end_date}
+                disabled={formData.date_tbd}
+                value={formData.date_tbd ? '' : formData.end_date}
                 onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />

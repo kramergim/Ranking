@@ -20,6 +20,8 @@ export default function EditEventPage({ params }: PageProps) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Internal date kept while the real one is to be confirmed (gives the season)
+  const [savedEventDate, setSavedEventDate] = useState('');
   // False until the events.circuit column exists (5_types_competitions.sql)
   const [hasCircuit, setHasCircuit] = useState(false);
   // False until the events.age_groups column exists (12_calendrier_et_egalites.sql)
@@ -31,6 +33,7 @@ export default function EditEventPage({ params }: PageProps) {
     name: '',
     start_date: '',
     end_date: '',
+    date_tbd: false,
     city: '',
     country: '',
     event_type: 'Tournoi',
@@ -58,6 +61,7 @@ export default function EditEventPage({ params }: PageProps) {
 
       if (error) throw error;
       if (data) {
+        setSavedEventDate(data.event_date || '');
         setHasCircuit('circuit' in data);
         setHasAgeGroups('age_groups' in data);
         setHasDrawsLinks('draws_links' in data);
@@ -65,6 +69,7 @@ export default function EditEventPage({ params }: PageProps) {
           name: data.name,
           start_date: data.start_date || data.event_date || '',
           end_date: data.end_date || data.event_date || '',
+          date_tbd: !data.start_date,
           city: data.city || data.location || '',
           country: data.country || '',
           event_type: data.event_type,
@@ -91,8 +96,8 @@ export default function EditEventPage({ params }: PageProps) {
     setSaving(true);
 
     try {
-      const startDate = new Date(formData.start_date);
-      const year = startDate.getFullYear();
+      const eventDate = formData.date_tbd ? savedEventDate || formData.start_date : formData.start_date;
+      const year = new Date(eventDate).getFullYear();
       const draws = cleanDraws(formData.draws);
       if (!hasDrawsLinks && draws.length > 1) {
         throw new Error('Pour enregistrer plusieurs draws, exécute d\'abord le script 14_plusieurs_draws.sql dans Supabase.');
@@ -102,9 +107,9 @@ export default function EditEventPage({ params }: PageProps) {
         .from('events')
         .update({
           name: formData.name,
-          start_date: formData.start_date,
-          end_date: formData.end_date || formData.start_date,
-          event_date: formData.start_date,
+          start_date: formData.date_tbd ? null : formData.start_date,
+          end_date: formData.date_tbd ? null : formData.end_date || formData.start_date,
+          event_date: eventDate,
           city: formData.city || null,
           country: formData.country || null,
           event_type: formData.event_type,
@@ -190,14 +195,28 @@ export default function EditEventPage({ params }: PageProps) {
               />
             </div>
 
+            <div className="md:col-span-2 flex items-center">
+              <input
+                type="checkbox"
+                id="date_tbd"
+                checked={formData.date_tbd}
+                onChange={(e) => setFormData({ ...formData, date_tbd: e.target.checked })}
+                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              />
+              <label htmlFor="date_tbd" className="ml-2 block text-sm text-gray-700">
+                Date à confirmer (le site affiche « Date to be confirmed »)
+              </label>
+            </div>
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Date de début *
               </label>
               <input
                 type="date"
-                required
-                value={formData.start_date}
+                required={!formData.date_tbd}
+                disabled={formData.date_tbd}
+                value={formData.date_tbd ? '' : formData.start_date}
                 onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
@@ -209,7 +228,8 @@ export default function EditEventPage({ params }: PageProps) {
               </label>
               <input
                 type="date"
-                value={formData.end_date}
+                disabled={formData.date_tbd}
+                value={formData.date_tbd ? '' : formData.end_date}
                 onChange={(e) => setFormData({ ...formData, end_date: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
