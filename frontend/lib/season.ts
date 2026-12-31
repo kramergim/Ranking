@@ -87,17 +87,25 @@ export const AGE_GROUPS = [
   { code: 'S', label: 'Seniors' },
 ];
 
-// From 2027, G tournaments are listed for some age groups, but the results of
-// the others count too. Returns those other groups. Championships excluded.
+// Age groups that are not listed for a competition but whose results count too
+// (white dashed square in the calendar). From 2027:
+//   - G tournaments: every age group
+//   - Cadet competitions: Juniors
+// Major championships are excluded: only the listed age groups compete there.
 export const getAlsoCountingGroups = (event: {
   year?: number | null;
   level?: string | null;
   circuit?: string | null;
+  coefficient?: number | null;
   age_groups?: string | null;
 }): string => {
-  const isOpenGTournament = event.circuit === 'EG' && /^G\d/.test(event.level || '');
-  if (!isOpenGTournament || !event.age_groups || (event.year || 0) < 2027) return '';
+  const listed = event.age_groups || '';
+  const isMajor = event.circuit === 'CHAMPIONNAT' || Number(event.coefficient || 0) >= 5;
+  if (!listed || isMajor || (event.year || 0) < 2027) return '';
+
+  const isGTournament = event.circuit === 'EG' && /^G\d/.test(event.level || '');
+  const counting = isGTournament ? 'CJS' : listed.includes('C') ? 'J' : '';
   return AGE_GROUPS.map((g) => g.code)
-    .filter((code) => !event.age_groups!.includes(code))
+    .filter((code) => counting.includes(code) && !listed.includes(code))
     .join('');
 };

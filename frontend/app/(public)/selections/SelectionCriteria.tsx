@@ -113,7 +113,7 @@ export default function SelectionCriteria() {
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                  <span className="text-sm text-gray-700"><span className="font-semibold">G tournaments</span> count for all age categories. If a category is not listed for the tournament, it has a white square in the calendar and its results count too</span>
+                  <span className="text-sm text-gray-700"><span className="font-semibold">Age categories:</span> G tournaments count for all age categories, and Cadet competitions also count for Juniors. In the calendar, a white square shows a category that is not listed but whose results count too. Major championships count only for the listed category</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <div className="w-1.5 h-1.5 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
